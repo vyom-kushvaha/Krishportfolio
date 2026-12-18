@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, monospace;
+
+  --color-studio: #151517;
+  --color-studio-center: #27272a;
+  --color-studio-card: #1d1d20;
+  --color-studio-elevated: #232327;
+  --color-ink: #f4f4f5;
+  --color-ink-muted: #a1a1aa;
+  --color-ink-ghost: #949499;
+  --color-rim: #e6b89c;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    scrollbar-color: #3f3f46 #151517;
+    scrollbar-width: thin;
+  }
+
+  html {
+    background-color: #151517;
+    color: #f4f4f5;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background-color: #151517;
+    color: #f4f4f5;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: #f4f4f5;
+    color: #151517;
+  }
+
+  :where(a:any-link, button, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring, #f4f4f5);
+    outline-offset: 3px;
+  }
+}
+
+.surface-light {
+  --focus-ring: #141417;
+  color-scheme: light;
+}
+
+.surface-light ::selection {
+  background-color: #141417;
+  color: #ffffff;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio Hero matte radial vignette matching reference lighting */
+.hero-studio-bg {
+  background:
+    radial-gradient(
+      ellipse 68% 66% at 50% 52%,
+      #2b2b2f 0%,
+      #202023 44%,
+      #161618 82%,
+      #141416 100%
+    );
+}
+
+@media (forced-colors: active) {
+  .forced-border {
+    border: 1px solid CanvasText !important;
+  }
+}
