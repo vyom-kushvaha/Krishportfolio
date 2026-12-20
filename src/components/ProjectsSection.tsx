@@ -155,14 +155,15 @@ function DesktopHorizontalProjects({ onSelect }: { onSelect: (work: WorkCase) =>
       ref={runwayRef}
       id="projects"
       aria-label="Selected Projects"
-      className="surface-light forced-border relative h-[290dvh] rounded-t-[40px] border-t border-black/[0.08] bg-gradient-to-b from-[#f5f5f7] via-[#f2f2f5] to-[#ededf1] text-[#141417] shadow-[0_-28px_72px_rgba(0,0,0,0.45)]"
+      className="surface-light relative h-[290dvh] border-t border-black/[0.08] bg-gradient-to-b from-[#f5f5f7] via-[#f2f2f5] to-[#ededf1] text-[#141417]"
     >
-      <div className="sticky top-0 flex h-[100dvh] flex-col justify-center overflow-hidden rounded-t-[40px] pb-6 pt-12 xl:pb-10 xl:pt-20 [@media(max-height:700px)]:pb-5 [@media(max-height:700px)]:pt-9">
+      <div className="sticky top-0 flex h-[100dvh] flex-col justify-center overflow-hidden pb-6 pt-12 xl:pb-10 xl:pt-20 [@media(max-height:700px)]:pb-5 [@media(max-height:700px)]:pt-9">
         <div className="mx-auto w-full max-w-[88rem] px-10 pr-20 lg:px-14 lg:pr-24 2xl:max-w-[100rem]">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-6 lg:mb-7 [@media(max-height:700px)]:mb-4">
             <div>
-              <h2 className="font-sans text-[clamp(1.75rem,1.3rem+2.2vw,3.3rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#141417]">
-                Selected Projects
+              <span className="font-mono text-xs tracking-wider text-[#52525B]">/ 04</span>
+              <h2 className="mt-2 font-sans text-[clamp(1.75rem,1.3rem+2.2vw,3.3rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#141417]">
+                Selected <span className="text-[#BA4912]">Projects</span>
               </h2>
               <p className="mt-2 max-w-[46ch] text-sm text-[#52525B]">
                 Placeholder case studies spanning data analytics, systems optimization, and
@@ -265,51 +266,83 @@ function CarouselProjects({
     }
   };
 
+  const jumpToMobileCard = (idx: number) => {
+    if (!railRef.current) return;
+    const clamped = Math.max(0, Math.min(WORKS_DATA.length - 1, idx));
+    const cards = railRef.current.querySelectorAll('article');
+    const target = cards[clamped];
+    if (target) {
+      target.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'nearest',
+        inline: 'start',
+      });
+      setActiveCard(clamped);
+    }
+  };
+
+  const progressRatio = (activeCard + 1) / WORKS_DATA.length;
+
   return (
     <section
       id="projects"
       aria-label="Selected Projects"
-      className="surface-light forced-border rounded-t-[32px] border-t border-black/[0.08] bg-gradient-to-b from-[#f5f5f7] via-[#f2f2f5] to-[#ededf1] py-20 text-[#141417] sm:py-28"
+      className="surface-light border-t border-black/[0.08] bg-gradient-to-b from-[#f5f5f7] via-[#f2f2f5] to-[#ededf1] py-20 text-[#141417] sm:py-28"
     >
       <div className="mx-auto max-w-[88rem] px-5 pr-12 sm:px-10 sm:pr-14 lg:px-14">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
-            <h2 className="font-sans text-[clamp(2rem,1.4rem+2.8vw,3.3rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#141417]">
-              Selected Projects
+            <span className="font-mono text-xs tracking-wider text-[#52525B]">/ 04</span>
+            <h2 className="mt-2 font-sans text-[clamp(2rem,1.4rem+2.8vw,3.3rem)] font-bold leading-[1.05] tracking-[-0.03em] text-[#141417]">
+              Selected <span className="text-[#BA4912]">Projects</span>
             </h2>
             <p className="mt-2 max-w-[44ch] text-sm text-[#52525B] sm:text-base">
               Placeholder case studies — swipe or step sideways through each card.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-xs tabular-nums text-[#BA4912]">
-              0{activeCard + 1} / 0{WORKS_DATA.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => stepRail(-1)}
-              disabled={activeCard <= 0}
-              aria-label="Previous project"
-              className={`flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#141417] ${
-                activeCard <= 0 ? 'opacity-30' : 'cursor-pointer hover:border-[#BA4912]'
-              }`}
-            >
-              <ArrowLeft size={15} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => stepRail(1)}
-              disabled={activeCard >= WORKS_DATA.length - 1}
-              aria-label="Next project"
-              className={`flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#141417] ${
-                activeCard >= WORKS_DATA.length - 1
-                  ? 'opacity-30'
-                  : 'cursor-pointer hover:border-[#BA4912]'
-              }`}
-            >
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-xs tabular-nums text-[#BA4912]">
+                0{activeCard + 1}
+              </span>
+              <div className="h-[2px] w-20 overflow-hidden rounded-full bg-black/15">
+                <div
+                  className="h-full origin-left bg-[#BA4912] transition-transform duration-300 ease-out"
+                  style={{ transform: `scaleX(${progressRatio})` }}
+                />
+              </div>
+              <span className="font-mono text-xs tabular-nums text-[#52525B]">
+                0{WORKS_DATA.length}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => stepRail(-1)}
+                disabled={activeCard <= 0}
+                aria-label="Previous project"
+                className={`flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#141417] transition-colors ${
+                  activeCard <= 0 ? 'opacity-30' : 'cursor-pointer hover:border-[#BA4912]'
+                }`}
+              >
+                <ArrowLeft size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => stepRail(1)}
+                disabled={activeCard >= WORKS_DATA.length - 1}
+                aria-label="Next project"
+                className={`flex h-9 w-9 items-center justify-center rounded-full border border-black/15 bg-white text-[#141417] transition-colors ${
+                  activeCard >= WORKS_DATA.length - 1
+                    ? 'opacity-30'
+                    : 'cursor-pointer hover:border-[#BA4912]'
+                }`}
+              >
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -330,13 +363,41 @@ function CarouselProjects({
             });
             if (closest !== activeCard) setActiveCard(closest);
           }}
-          className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pr-10 sm:-mx-10 sm:gap-6 sm:px-10 sm:pr-14"
+          className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 pr-12 sm:-mx-10 sm:gap-6 sm:px-10 sm:pr-14"
         >
-          {WORKS_DATA.map((item, idx) => (
-            <article key={item.id} className="w-[78vw] max-w-[28rem] shrink-0 snap-start sm:w-[70vw]">
-              <ProjectCardContent item={item} index={idx} onSelect={onSelect} />
-            </article>
-          ))}
+          {WORKS_DATA.map((item, idx) => {
+            const isCurrent = idx === activeCard;
+            return (
+              <article
+                key={item.id}
+                className={`w-[82vw] max-w-[26rem] shrink-0 snap-start transition-opacity duration-300 sm:w-[70vw] sm:max-w-[28rem] ${
+                  isCurrent ? 'opacity-100' : 'opacity-70'
+                }`}
+              >
+                <ProjectCardContent item={item} index={idx} onSelect={onSelect} />
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Clean tappable dot indicators */}
+        <div className="mt-4 flex items-center justify-center gap-2 pr-2" role="tablist" aria-label="Project slides">
+          {WORKS_DATA.map((item, idx) => {
+            const active = idx === activeCard;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`View project ${idx + 1}: ${item.title}`}
+                onClick={() => jumpToMobileCard(idx)}
+                className={`h-1.5 cursor-pointer rounded-full border-0 transition-all duration-300 ${
+                  active ? 'w-7 bg-[#BA4912]' : 'w-1.5 bg-black/20 hover:bg-black/40'
+                }`}
+              />
+            );
+          })}
         </div>
       </div>
     </section>

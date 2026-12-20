@@ -6,8 +6,8 @@ import { SITE_INFO } from '../data/portfolio';
 const FOOTER_NAV = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
-  { id: 'services', label: 'Services' },
 ] as const;
 
 function PlatformIcon({ id }: { id: (typeof SITE_INFO.socials)[number]['id'] }) {
@@ -81,36 +81,36 @@ export function ContactFooter() {
   return (
     <footer
       id="contact"
-      className="hero-studio-bg relative z-20 -mt-10 rounded-t-[32px] border-t border-white/[0.08] pt-24 pb-10 text-ink shadow-[0_-24px_60px_rgba(0,0,0,0.22)] sm:rounded-t-[40px] sm:pt-32"
+      className="hero-studio-bg relative flex min-h-[100dvh] flex-col justify-between border-t border-white/[0.08] pb-10 pt-24 text-ink sm:pb-12 sm:pt-32"
     >
       {/* Centered Contact Stage — symmetric clearance keeps text centered clear of SectionRail */}
-      <div className="mx-auto max-w-[54rem] px-10 text-center sm:px-14">
-        <span className="font-mono text-xs tracking-wider text-ink-muted">/ 05</span>
+      <div className="mx-auto my-auto max-w-[60rem] px-10 py-12 text-center sm:px-14">
+        <span className="font-mono text-xs tracking-wider text-ink-muted sm:text-sm">/ 05</span>
 
-        <h2 className="mt-3 font-sans text-[clamp(2.3rem,1.4rem+3.8vw,4.35rem)] font-bold leading-[1.04] tracking-[-0.03em] text-ink">
+        <h2 className="mt-4 font-sans text-[clamp(2.8rem,1.6rem+4.8vw,5.5rem)] font-bold leading-[1.02] tracking-[-0.03em] text-ink">
           Let’s <span className="text-[#EB8A4E]">Connect.</span>
         </h2>
 
-        <p className="mx-auto mt-5 max-w-[48ch] text-sm leading-relaxed text-ink-muted sm:text-base">
+        <p className="mx-auto mt-6 max-w-[50ch] text-sm leading-relaxed text-ink-muted sm:text-lg">
           Final-year Computer Engineering student focused on Data Analytics — open to graduate
           analyst roles, internships, and thoughtful collaborations.
         </p>
 
         {/* Centered Email Action */}
-        <div className="mt-8 flex flex-col items-center gap-2">
+        <div className="mt-10 flex flex-col items-center gap-2.5">
           <motion.button
             type="button"
             onClick={handleCopy}
             whileTap={{ scale: 0.98 }}
             aria-label={`Copy email address ${SITE_INFO.email}`}
-            className="group inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-6 py-2.5 font-sans text-sm font-semibold text-ink transition-colors hover:border-[#EB8A4E]/70 hover:text-[#EB8A4E] sm:text-base"
+            className="group inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 font-sans text-sm font-semibold text-ink transition-colors hover:border-[#EB8A4E]/70 hover:text-[#EB8A4E] sm:w-auto sm:px-7 sm:text-lg"
           >
             <span>{SITE_INFO.email}</span>
             {copied ? (
-              <Check size={15} className="text-[#EB8A4E]" aria-hidden="true" />
+              <Check size={16} className="text-[#EB8A4E]" aria-hidden="true" />
             ) : (
               <Copy
-                size={14}
+                size={15}
                 className="text-ink-muted transition-colors group-hover:text-[#EB8A4E]"
                 aria-hidden="true"
               />
@@ -121,12 +121,12 @@ export function ContactFooter() {
           </span>
         </div>
 
-        {/* 5 Clean Centered B.Tech & Analytics Platform Pills */}
+        {/* 5 Clean Centered Platform Pills — balanced 2-col grid on mobile, inline row on desktop */}
         <nav
           aria-label="Social and student profiles"
-          className="mt-5 flex flex-wrap items-center justify-center gap-3 sm:gap-3.5"
+          className="mt-6 grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center sm:gap-4"
         >
-          {SITE_INFO.socials.map((item) => (
+          {SITE_INFO.socials.map((item, idx) => (
             <a
               key={item.id}
               href={item.href}
@@ -136,7 +136,9 @@ export function ContactFooter() {
                   `${item.label} is a placeholder link — update SITE_INFO.socials in src/data/portfolio.ts.`,
                 );
               }}
-              className="group inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-[#1b1b20] px-5 py-2.5 text-sm font-medium text-ink no-underline transition-all duration-200 hover:border-[#EB8A4E] hover:text-[#EB8A4E] motion-safe:hover:-translate-y-0.5"
+              className={`group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border border-white/15 bg-[#1b1b20] px-4 py-3 text-sm font-medium text-ink no-underline transition-all duration-200 hover:border-[#EB8A4E] hover:text-[#EB8A4E] motion-safe:hover:-translate-y-0.5 sm:px-6 sm:text-[0.95rem] ${
+                idx === SITE_INFO.socials.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+              }`}
             >
               <span className="text-ink-muted transition-colors group-hover:text-[#EB8A4E]">
                 <PlatformIcon id={item.id} />
@@ -154,14 +156,14 @@ export function ContactFooter() {
       </div>
 
       {/* Full-Width Architectural Footer Baseline matching Hero Header */}
-      <div className="mx-auto mt-20 max-w-[88rem] px-5 pr-12 sm:mt-24 sm:px-10 sm:pr-14 lg:px-14 lg:pr-24 2xl:max-w-[100rem]">
+      <div className="mx-auto mt-10 w-full max-w-[88rem] px-5 pr-12 sm:mt-14 sm:px-10 sm:pr-14 lg:px-14 lg:pr-24 2xl:max-w-[100rem]">
         <div className="flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 md:flex-row">
           <div className="flex items-baseline gap-3.5 text-center md:text-left">
             <span className="text-xl font-extrabold tracking-tight text-ink">
               {SITE_INFO.mark}
             </span>
             <span className="text-xs text-ink-muted">
-              {SITE_INFO.name} · B.E. Computer Engineering ’26
+              {SITE_INFO.name} · B.E. Computer Engineering ’27
             </span>
           </div>
 

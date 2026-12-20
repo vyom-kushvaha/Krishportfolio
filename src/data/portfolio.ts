@@ -17,15 +17,22 @@ export interface AboutHighlight {
   id: 'education' | 'focus' | 'goal';
   label: string;
   value: string;
+  meta?: string;
 }
 
-export interface ServiceOffering {
+export interface SkillItem {
+  id: string;
+  name: string;
+  detail: string;
+  tag: 'Core' | 'Daily' | 'Applied' | 'Strength';
+}
+
+export interface SkillGroup {
   id: string;
   num: string;
-  title: string;
-  description: string;
-  deliverables: readonly string[];
-  stack: readonly string[];
+  category: string;
+  subtitle: string;
+  items: readonly SkillItem[];
 }
 
 export const SITE_INFO = {
@@ -34,7 +41,7 @@ export const SITE_INFO = {
   characterImage: '/images/krish-hero-character.png',
   characterAlt:
     'Illustrated portrait of Krish wearing black-framed glasses, dark hoodie with KK mark, over-ear headphones, and backpack.',
-  availability: 'Available for 2026 Graduate & Analyst Roles',
+  availability: 'Available for 2027 Graduate & Analyst Roles',
   location: '[City / Remote — IN]',
   email: 'krish.kushvaha@example.com',
   githubUrl: '#github-placeholder',
@@ -54,9 +61,14 @@ export const ABOUT_DATA = {
   displayRight: 'Me',
   greetingLead: 'I’m Krish',
   greetingAccent: 'Kushvaha',
-  bio: 'A final-year Computer Engineering student with a strong interest in Data Analysis. I enjoy turning raw data into meaningful insights and real-world solutions.',
+  bio: 'A final-year Computer Engineering student (Class of 2027) focused on Data Analysis. I enjoy turning raw data into clear insights and real-world solutions.',
   highlights: [
-    { id: 'education', label: 'Education', value: 'B.E. (CE) — Final Year' },
+    {
+      id: 'education',
+      label: 'Education',
+      value: 'MBIT College · CVM University',
+      meta: 'B.E. CE ’27 · 8.57 CGPA',
+    },
     { id: 'focus', label: 'Focus Area', value: 'Data Analysis' },
     { id: 'goal', label: 'Goal', value: 'Data Analyst Role' },
   ] as readonly AboutHighlight[],
@@ -157,32 +169,72 @@ export const WORKS_DATA: readonly WorkCase[] = [
   },
 ];
 
-export const SERVICE_OFFERINGS: readonly ServiceOffering[] = [
+export const SKILLS_MARQUEE: readonly string[] = [
+  'Python',
+  'SQL',
+  'Power BI',
+  'Tableau',
+  'Pandas',
+  'NumPy',
+  'DuckDB',
+  'PostgreSQL',
+  'Excel',
+  'Statistics',
+  'FastAPI',
+  'React',
+];
+
+export const SKILLS_DATA: readonly SkillGroup[] = [
   {
     id: 'analytics',
     num: '01',
-    title: 'Exploratory & Product Analytics',
-    description:
-      'Turning raw behavioral logs, event streams, and messy tables into clear diagnoses, cohort benchmarks, and decision-ready narratives.',
-    deliverables: ['SQL / DuckDB Funnel Audits', 'Cohort & Retention Modeling', 'Metric Definition Specs'],
-    stack: ['SQL', 'DuckDB', 'Pandas', 'dbt'],
+    category: 'Data & Analytics',
+    subtitle: 'Exploration, modeling & insights',
+    items: [
+      { id: 'python', name: 'Python', detail: 'EDA · Automation · Scripting', tag: 'Core' },
+      { id: 'sql', name: 'SQL', detail: 'Joins · CTEs · Window Functions', tag: 'Daily' },
+      { id: 'pandas', name: 'Pandas & NumPy', detail: 'Cleaning · Transformation', tag: 'Daily' },
+      { id: 'stats', name: 'Statistics', detail: 'Probability · Hypothesis Testing', tag: 'Core' },
+      { id: 'cleaning', name: 'Data Cleaning', detail: 'Outliers · Imputation · QA', tag: 'Daily' },
+      { id: 'etl', name: 'ETL Workflows', detail: 'Repeatable Data Pipelines', tag: 'Applied' },
+    ],
   },
   {
-    id: 'reporting',
+    id: 'bi-viz',
     num: '02',
-    title: 'Statistical & BI Reporting',
-    description:
-      'Building transparent KPI frameworks, forecast uncertainty bands, and focused executive dashboards free of vanity clutter.',
-    deliverables: ['Python EDA & Notebooks', 'Power BI / Tableau Systems', 'Experiment Readouts'],
-    stack: ['Python', 'Power BI', 'Tableau', 'A/B Testing'],
+    category: 'BI & Visualization',
+    subtitle: 'Executive reporting & KPIs',
+    items: [
+      { id: 'powerbi', name: 'Power BI', detail: 'DAX · Interactive Dashboards', tag: 'Daily' },
+      { id: 'tableau', name: 'Tableau', detail: 'Storytelling · Visual Views', tag: 'Applied' },
+      { id: 'excel', name: 'Microsoft Excel', detail: 'Pivot Tables · Power Query', tag: 'Core' },
+      { id: 'jupyter', name: 'Jupyter Notebook', detail: 'Reproducible Readouts', tag: 'Daily' },
+    ],
   },
   {
     id: 'engineering',
     num: '03',
-    title: 'Engineering-Grade Frontend UI',
-    description:
-      'Crafting fast, accessible interactive web interfaces and analytical data tools backed by solid React and TypeScript structure.',
-    deliverables: ['React & TypeScript UI', 'Interactive Data Tools', 'Performance Optimization'],
-    stack: ['React', 'TypeScript', 'Tailwind', 'Motion'],
+    category: 'Databases & Engineering',
+    subtitle: 'Computer engineering foundation',
+    items: [
+      { id: 'postgres', name: 'PostgreSQL', detail: 'Schema Design · Indexing', tag: 'Core' },
+      { id: 'duckdb', name: 'DuckDB', detail: 'Fast Local Analytical SQL', tag: 'Applied' },
+      { id: 'cpp', name: 'C / C++', detail: 'DSA · Core Problem Solving', tag: 'Core' },
+      { id: 'dbms', name: 'DBMS', detail: 'Normalization · Transactions', tag: 'Core' },
+      { id: 'react', name: 'React & TypeScript', detail: 'Analytical Web Interfaces', tag: 'Applied' },
+      { id: 'git-api', name: 'Git & FastAPI', detail: 'Version Control · REST APIs', tag: 'Daily' },
+    ],
+  },
+  {
+    id: 'soft-skills',
+    num: '04',
+    category: 'Soft Skills',
+    subtitle: 'How I think & collaborate',
+    items: [
+      { id: 'analytical', name: 'Analytical Thinking', detail: 'Structured Root-Cause Breakdown', tag: 'Strength' },
+      { id: 'storytelling', name: 'Data Storytelling', detail: 'Clear Insights for Non-Tech Teams', tag: 'Strength' },
+      { id: 'problem-solving', name: 'Problem Solving', detail: 'Algorithmic & Practical Mindset', tag: 'Strength' },
+      { id: 'collaboration', name: 'Team Collaboration', detail: 'Docs · Reviews · Ownership', tag: 'Strength' },
+    ],
   },
 ];

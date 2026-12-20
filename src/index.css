@@ -85,6 +85,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Studio Hero matte radial vignette matching reference lighting */
 .hero-studio-bg {
   background:

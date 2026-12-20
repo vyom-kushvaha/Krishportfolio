@@ -1,7 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { HeroAboutStage } from './components/HeroAboutStage';
+import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ServicesSection } from './components/ServicesSection';
 import { ContactFooter } from './components/ContactFooter';
 import { SectionRail } from './components/SectionRail';
 
@@ -22,8 +22,8 @@ export function App() {
           <HeroAboutStage />
 
           <div className="relative z-20">
+            <SkillsSection />
             <ProjectsSection />
-            <ServicesSection />
           </div>
         </div>
       </main>

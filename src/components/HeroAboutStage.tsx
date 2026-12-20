@@ -2,13 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowUpRight, BarChart3, GraduationCap, Menu, Target, X } from 'lucide-react';
 import { ABOUT_DATA, SITE_INFO, type AboutHighlight } from '../data/portfolio';
 
@@ -23,8 +17,8 @@ const HIGHLIGHT_ICONS = {
 const NAV_ITEMS = [
   { id: 'home', num: '01', label: 'Home' },
   { id: 'about', num: '02', label: 'About' },
-  { id: 'projects', num: '03', label: 'Projects' },
-  { id: 'services', num: '04', label: 'Services' },
+  { id: 'skills', num: '03', label: 'Skills' },
+  { id: 'projects', num: '04', label: 'Projects' },
   { id: 'contact', num: '05', label: 'Contact' },
 ] as const;
 
@@ -86,7 +80,7 @@ function StageHeader({ activeTab }: { activeTab: 'home' | 'about' }) {
         {/* Full centered navigation on viewports > 768px */}
         <nav
           aria-label="Primary"
-          className="hidden items-center justify-center gap-7 text-sm min-[769px]:flex lg:gap-8"
+          className="hidden items-center justify-center gap-5 text-sm min-[769px]:flex lg:gap-7"
         >
           {NAV_ITEMS.map((item) => {
             const active = item.id === activeTab;
@@ -268,21 +262,27 @@ function AboutBioBlock() {
 function HighlightRow({ item }: { item: AboutHighlight }) {
   const Icon = HIGHLIGHT_ICONS[item.id];
   return (
-    <div className="flex items-center gap-3.5 xl:gap-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EB8A4E]/35 bg-[#EB8A4E]/[0.08] text-[#EB8A4E] xl:h-11 xl:w-11">
+    <div className="flex items-start gap-3.5 xl:gap-4">
+      <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EB8A4E]/35 bg-[#EB8A4E]/[0.08] text-[#EB8A4E] xl:h-11 xl:w-11">
         <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
       </div>
       <div>
         <div className="text-[0.84rem] font-bold text-ink xl:text-sm">{item.label}</div>
-        <div className="mt-0.5 text-xs text-ink-muted xl:text-sm">{item.value}</div>
+        <div className="mt-0.5 text-xs leading-snug text-ink-muted xl:text-sm">{item.value}</div>
+        {item.meta && (
+          <div className="mt-0.5 font-mono text-[11px] tracking-wide text-[#EB8A4E]/95">
+            {item.meta}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 /**
- * Sticky two-act Hero -> About stage that scales down & dims smoothly
- * when the rounded Projects curtain rises over it from below.
+ * Two-act Hero -> About stage that transitions smoothly at top of page,
+ * then scrolls away naturally in document flow before Skills begins
+ * (no sticky card-stack curtain overlap).
  */
 function DesktopStickyStage() {
   const stageRef = useRef<HTMLElement>(null);
@@ -290,28 +290,19 @@ function DesktopStickyStage() {
   const charRef = useRef<HTMLDivElement>(null);
   const [aboutActive, setAboutActive] = useState(false);
 
-  const curtainProgress = useMotionValue(0);
-  const curtainScale = useTransform(curtainProgress, [0, 1], [1, 0.93]);
-  const curtainDimOpacity = useTransform(curtainProgress, [0, 1], [0, 0.72]);
-
   useEffect(() => {
     let rafId = 0;
     const syncScene = () => {
       rafId = 0;
       const y = window.scrollY;
+      const vh = window.innerHeight || 900;
+      const enterThreshold = Math.round(vh * 0.34);
+      const exitThreshold = Math.round(vh * 0.24);
       setAboutActive((prev) => {
-        if (y >= 120) return true;
-        if (y <= 70) return false;
+        if (y >= enterThreshold) return true;
+        if (y <= exitThreshold) return false;
         return prev;
       });
-
-      const projectsEl = document.getElementById('projects');
-      if (projectsEl) {
-        const vh = window.innerHeight || 900;
-        const top = projectsEl.getBoundingClientRect().top;
-        const progress = Math.max(0, Math.min(1, (vh - top) / vh));
-        curtainProgress.set(progress);
-      }
     };
 
     const onScroll = () => {
@@ -326,7 +317,7 @@ function DesktopStickyStage() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [curtainProgress]);
+  }, []);
 
   useGSAP(
     () => {
@@ -392,12 +383,12 @@ function DesktopStickyStage() {
   );
 
   return (
-    <>
+    <div className="relative h-[245dvh] bg-[#141416]">
       <div id="home" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px" />
       <div
         id="about"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[75dvh] h-px"
+        className="pointer-events-none absolute inset-x-0 top-[55dvh] h-px"
       />
 
       <section
@@ -405,10 +396,7 @@ function DesktopStickyStage() {
         aria-label="Introduction and About"
         className="sticky top-0 z-0 h-[100dvh] overflow-hidden bg-[#141416] text-ink"
       >
-        <motion.div
-          style={{ scale: curtainScale }}
-          className="hero-studio-bg relative flex h-full w-full origin-center flex-col justify-between"
-        >
+        <div className="hero-studio-bg relative flex h-full w-full flex-col justify-between">
           <motion.div
             aria-hidden="true"
             initial={false}
@@ -554,17 +542,9 @@ function DesktopStickyStage() {
               <ArrowDown size={13} aria-hidden="true" />
             </a>
           </motion.div>
-        </motion.div>
-
-        <motion.div
-          aria-hidden="true"
-          style={{ opacity: curtainDimOpacity }}
-          className="pointer-events-none absolute inset-0 z-40 bg-[#08080a]"
-        />
+        </div>
       </section>
-
-      <div className="pointer-events-none h-[75dvh]" aria-hidden="true" />
-    </>
+    </div>
   );
 }
 
@@ -575,12 +555,43 @@ function SequentialHeroAndAbout({ reducedMotion }: { reducedMotion: boolean }) {
   useGSAP(
     () => {
       if (reducedMotion) return;
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      heroTl
+        .from('.seq-hero-word', {
+          y: 20,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          clearProps: 'transform,opacity',
+        })
+        .from(
+          '.seq-hero-img',
+          {
+            y: 26,
+            opacity: 0,
+            duration: 0.78,
+            clearProps: 'transform,opacity',
+          },
+          '-=0.4',
+        )
+        .from(
+          '.seq-hero-cue',
+          {
+            opacity: 0,
+            y: 8,
+            duration: 0.45,
+            clearProps: 'transform,opacity',
+          },
+          '-=0.35',
+        );
+
       gsap.from('.seq-about-reveal', {
         opacity: 0,
         y: 18,
         duration: 0.6,
         stagger: 0.09,
         ease: 'power3.out',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: '#about',
           start: 'top 82%',
@@ -598,39 +609,49 @@ function SequentialHeroAndAbout({ reducedMotion }: { reducedMotion: boolean }) {
         aria-label="Introduction"
         className="hero-studio-bg relative flex min-h-[100dvh] flex-col justify-between overflow-hidden text-ink"
       >
+        {/* Subtle studio halo behind portrait on mobile/tablet */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 72% 46% at 50% 66%, rgba(235, 138, 78, 0.12) 0%, rgba(235, 138, 78, 0.03) 48%, transparent 76%)',
+          }}
+        />
+
         <StageHeader activeTab="home" />
 
         {/* Flex column guarantees stacked Hero text stays cleanly ABOVE Krish on Tablet & Mobile */}
-        <div className="relative flex flex-1 flex-col items-center justify-between pt-8 sm:pt-12">
-          <h1 className="relative z-10 px-6 pr-11 text-center font-sans tracking-[-0.03em] text-ink/55 sm:px-10 sm:pr-14">
-            <span className="block text-[clamp(2rem,6vw,3.15rem)] font-medium leading-[1.08]">
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-between pt-8 sm:pt-12">
+          <h1 className="relative z-10 px-8 text-center font-sans tracking-[-0.035em] sm:px-10">
+            <span className="seq-hero-word block text-[clamp(2rem,6.5vw,3.15rem)] font-medium leading-[1.08] text-ink/55">
               Hi! I’m
             </span>
-            <span className="block text-[clamp(3.3rem,12vw,5.4rem)] font-medium leading-[0.98]">
+            <span className="seq-hero-word block text-[clamp(3.75rem,15vw,5.8rem)] font-semibold leading-[0.95] text-ink/75">
               Krish
             </span>
           </h1>
 
-          <div className="relative z-20 mt-4 flex w-full justify-center px-4">
+          <div className="relative z-20 mt-3 flex w-full justify-center px-3 sm:mt-4 sm:px-4">
             <img
               src={SITE_INFO.characterImage}
               alt={SITE_INFO.characterAlt}
               width={1270}
               height={1378}
-              className="pointer-events-none block h-[52dvh] max-h-[460px] w-auto select-none object-contain object-bottom sm:h-[58dvh] sm:max-h-[580px]"
+              className="seq-hero-img pointer-events-none block h-[55dvh] max-h-[500px] w-auto select-none object-contain object-bottom sm:h-[60dvh] sm:max-h-[600px]"
             />
           </div>
 
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-20 bg-gradient-to-t from-studio via-studio/60 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-24 bg-gradient-to-t from-studio via-studio/70 to-transparent"
           />
         </div>
 
-        <div className="relative z-40 mx-auto flex w-full max-w-[88rem] items-center justify-end px-5 pb-4 pr-12 text-xs text-ink-muted sm:px-10 sm:pb-6 sm:pr-14">
+        <div className="seq-hero-cue relative z-40 mx-auto flex w-full max-w-[88rem] items-center justify-end px-5 pb-5 pr-12 text-xs text-ink-muted sm:px-10 sm:pb-6 sm:pr-14">
           <a
             href="#about"
-            className="inline-flex min-h-9 items-center gap-1.5 text-ink/75 no-underline transition-colors hover:text-ink"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-studio/70 px-3.5 py-1.5 text-ink/85 no-underline backdrop-blur-sm transition-colors hover:border-[#EB8A4E] hover:text-ink"
           >
             <span>Scroll</span>
             <ArrowDown size={13} aria-hidden="true" />
@@ -643,19 +664,46 @@ function SequentialHeroAndAbout({ reducedMotion }: { reducedMotion: boolean }) {
         aria-label="About Me"
         className="hero-studio-bg relative overflow-hidden border-t border-white/10 py-20 text-ink sm:py-28"
       >
-        <div className="mx-auto max-w-[88rem] px-5 pr-12 sm:px-10 sm:pr-14 lg:px-14">
-          <div className="seq-about-reveal text-center font-sans text-[clamp(3rem,11vw,5.25rem)] font-medium italic leading-none tracking-[-0.03em] text-ink/45">
-            {ABOUT_DATA.displayLeft} {ABOUT_DATA.displayRight}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 68% 50% at 50% 35%, rgba(235, 138, 78, 0.08) 0%, transparent 72%)',
+          }}
+        />
+
+        <div className="relative z-10 mx-auto max-w-[88rem] px-5 pr-12 sm:px-10 sm:pr-14 lg:px-14">
+          <div className="seq-about-reveal flex items-center gap-4">
+            <span className="h-px flex-1 bg-white/12" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#EB8A4E]">
+              {ABOUT_DATA.indexLabel} Profile
+            </span>
+            <span className="h-px flex-1 bg-white/12" aria-hidden="true" />
           </div>
 
-          <div className="mt-10 grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-center">
+          <div className="seq-about-reveal mt-4 text-center font-sans text-[clamp(3.2rem,13vw,5.4rem)] font-medium italic leading-none tracking-[-0.03em] text-ink/60">
+            {ABOUT_DATA.displayLeft}{' '}
+            <span className="text-ink/40">{ABOUT_DATA.displayRight}</span>
+          </div>
+
+          <div className="mt-10 grid gap-9 md:mt-12 md:grid-cols-[1.15fr_0.85fr] md:items-center md:gap-12">
             <div className="seq-about-reveal">
               <AboutBioBlock />
+              <a
+                href="#skills"
+                className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-ink no-underline transition-colors hover:border-[#EB8A4E] hover:text-[#EB8A4E]"
+              >
+                <span>Explore Skills</span>
+                <ArrowDown size={13} aria-hidden="true" />
+              </a>
             </div>
 
-            <div className="seq-about-reveal space-y-5">
+            <div className="seq-about-reveal divide-y divide-white/10 border-y border-white/10">
               {ABOUT_DATA.highlights.map((item) => (
-                <HighlightRow key={item.id} item={item} />
+                <div key={item.id} className="py-4 first:pt-4 last:pb-4">
+                  <HighlightRow item={item} />
+                </div>
               ))}
             </div>
           </div>

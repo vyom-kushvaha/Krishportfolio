@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 const SECTIONS = [
   { id: 'home', label: 'Home', num: '01' },
   { id: 'about', label: 'About', num: '02' },
-  { id: 'projects', label: 'Projects', num: '03' },
-  { id: 'services', label: 'Services', num: '04' },
+  { id: 'skills', label: 'Skills', num: '03' },
+  { id: 'projects', label: 'Projects', num: '04' },
   { id: 'contact', label: 'Contact', num: '05' },
 ] as const;
 
@@ -30,7 +30,7 @@ export function SectionRail() {
         return;
       }
 
-      for (const id of ['contact', 'services', 'projects'] as const) {
+      for (const id of ['contact', 'projects', 'skills'] as const) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= vh * 0.48) {
           setActiveId(id);
@@ -43,9 +43,11 @@ export function SectionRail() {
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (isDesktopMotion) {
+        const enterThreshold = Math.round(vh * 0.34);
+        const exitThreshold = Math.round(vh * 0.24);
         setActiveId((prev) => {
-          if (scrollY >= 120) return 'about';
-          if (scrollY <= 70) return 'home';
+          if (scrollY >= enterThreshold) return 'about';
+          if (scrollY <= exitThreshold) return 'home';
           return prev === 'about' ? 'about' : 'home';
         });
       } else {
@@ -78,7 +80,7 @@ export function SectionRail() {
   }, []);
 
   const activeIndex = SECTIONS.findIndex((s) => s.id === activeId);
-  const onLightSurface = activeId === 'projects' || activeId === 'services';
+  const onLightSurface = activeId === 'projects';
 
   const goTo = (id: SectionId) => {
     const nextIdx = SECTIONS.findIndex((s) => s.id === id);
